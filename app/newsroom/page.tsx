@@ -1,71 +1,70 @@
-import type { Metadata } from "next";
-import { Navbar } from "@/src/components/layout/Navbar";
-import { Footer } from "@/src/components/layout/Footer";
-import { GlowBackground } from "@/src/components/layout/GlowBackground";
-import { SitelinksList, SitelinkItem } from "@/src/components/ui/SitelinksList";
+import Link from "next/link";
+import { client } from "../../sanity/lib/client";
+import imageUrlBuilder from "@sanity/image-url";
 
-export const metadata: Metadata = {
-  title: "Newsroom",
-  description: "Read the latest on tech and entrepreneurship published by Entrext.",
+const builder = imageUrlBuilder(client);
+const urlFor = (source: any) => builder.image(source);
+
+export const revalidate = 60;
+
+export const metadata = {
+  title: "Entrext Newsroom · Insights & Guides",
+  description: "Playbooks, AI workflows, and founder insights from Entrext.",
   alternates: { canonical: "/newsroom" },
-  // Newsroom is still drafting — keep stub out of the index until posts ship.
-  robots: { index: false, follow: true },
 };
 
-const items: SitelinkItem[] = [
-  {
-    label: "The bootstrapped studio playbook",
-    description: "How we run about 5 focused products a year without external capital, and why we keep it that way.",
-    disabled: true,
-  },
-  {
-    label: "Why we cap at 10 partner spots",
-    description: "Five Labs, five Pro. The math behind the deliberate scarcity, and what it does to founder commitment.",
-    disabled: true,
-  },
-  {
-    label: "Conviction over convenience",
-    description: "What separates a co-founder from a colleague, and why mismatched belief breaks more products than mismatched skill.",
-    disabled: true,
-  },
-  {
-    label: "0 to 1 in a week",
-    description: "The Entrext launch loop: idea, ship, validate, kill or scale. With timestamps from real Labs products.",
-    disabled: true,
-  },
-  {
-    label: "Return to the homepage",
-    description: "Head back to the main site while we finish the Newsroom.",
-    href: "/",
-  },
-];
+export default async function BrainPage() {
+  const posts = await client.fetch(`*[_type == "post"] | order(coalesce(publishedAt, _createdAt) desc) {
+    _id,
+    title,
+    "slug": slug.current,
+    excerpt,
+    coverImage,
+    category,
+    author,
+    publishedAt,
+    _createdAt
+  }`);
 
-export default function NewsroomPage() {
   return (
-    <div className="min-h-screen pt-32">
-      <GlowBackground />
-      <Navbar />
-      <main id="main" className="max-w-[1100px] mx-auto px-6 md:px-12 pb-32">
-        <h1 className="text-6xl md:text-8xl font-sans font-black uppercase text-white mb-8 leading-[0.9]">
-          News <br />
-          <span className="opacity-20 italic">room.</span>
-        </h1>
-        <p className="text-lg md:text-xl text-zinc-400 max-w-2xl mb-16 md:mb-24 leading-relaxed">
-          Long-form posts on building, ownership, and the studio model. We&apos;re drafting the first batch
-          now. Sketches below.
-        </p>
+    <main className="min-h-screen max-w-5xl mx-auto px-6 py-24">
+      <header className="mb-14">
+        <p className="text-xs uppercase tracking-widest opacity-60 mb-3 font-mono">Entrext Newsroom</p>
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Insights, Playbooks & Research</h1>
+        <p className="text-lg opacity-75 max-w-2xl">Deep dives on product velocity, AI workflows, and building modern companies.</p>
+      </header>
 
-        <SitelinksList items={items} />
-
-        <p className="mt-24 max-w-2xl text-sm text-zinc-500 italic border-t border-white/5 pt-12">
-          Want a heads-up when these go live? Email{" "}
-          <a className="text-[#ff4d00] hover:underline" href="mailto:business@entrext.com?subject=Newsroom%20Notify%20Me">
-            business@entrext.com
-          </a>{" "}
-          with subject &ldquo;Newsroom Notify Me&rdquo;.
-        </p>
-      </main>
-      <Footer />
-    </div>
+      {posts.length === 0 ? (
+        <p className="opacity-60">No articles published yet.</p>
+      ) : (
+        <div className="grid gap-8 md:grid-cols-2">
+          {posts.map((post: any) => (
+            <Link
+              key={post._id}
+              href={`/newsroom/${post.slug}`}
+              className="group block rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden hover:border-white/25 transition"
+            >
+              {post.coverImage && (
+                <div className="aspect-[16/9] w-full overflow-hidden bg-black/40">
+                  <img
+                    src={urlFor(post.coverImage).width(800).height(450).url()}
+                    alt={post.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  />
+                </div>
+              )}
+              <div className="p-6">
+                <div className="flex items-center gap-3 text-xs opacity-60 font-mono mb-3">
+                  {post.category && <span className="uppercase">{post.category}</span>}
+                  <span>{new Date(post.publishedAt || post._createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                </div>
+                <h2 className="text-xl font-semibold mb-2 group-hover:underline">{post.title}</h2>
+                {post.excerpt && <p className="text-sm opacity-75 line-clamp-3">{post.excerpt}</p>}
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </main>
   );
 }

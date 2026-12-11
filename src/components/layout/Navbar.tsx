@@ -19,6 +19,7 @@ const secondaryLinks = [
   { name: "Brain",     href: "/brain" },
   { name: "Solo Founders", href: "/solo-founders" },
   { name: "Advertise", href: "/advertise" },
+  { name: "Newsroom", href: "/newsroom" },
 ];
 
 export const Navbar = () => {
@@ -53,7 +54,7 @@ export const Navbar = () => {
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden xl:flex items-center gap-1 bg-white/[0.03] backdrop-blur-md rounded-full pl-2 pr-4 py-1.5 border border-white/5">
+        <div className="hidden lg:flex items-center gap-1 bg-white/[0.03] backdrop-blur-md rounded-full pl-2 pr-4 py-1.5 border border-white/5">
           {divisionLinks.map((link) => (
             <Link
               key={link.name}
@@ -75,7 +76,7 @@ export const Navbar = () => {
             <Link
               key={link.name}
               href={link.href}
-              className="px-3 py-1 text-[9px] md:text-[10px] uppercase tracking-[0.3em] text-zinc-500 font-extrabold hover:text-white transition-all whitespace-nowrap"
+              className="px-2.5 py-1 text-[9px] md:text-[10px] uppercase tracking-[0.3em] text-zinc-500 font-extrabold hover:text-white transition-all whitespace-nowrap"
             >
               {link.name}
             </Link>
